@@ -6,7 +6,11 @@ const findUserByEmail = async (email: string) => {
 };
 
 const findUserById = async (id: string) => {
-  return await User.findById(id).select("-password").lean();
+  return await User.findById(id).select("-password -refreshToken").lean();
+};
+
+const findUserDocumentById = async (id: string) => {
+  return await User.findById(id);
 };
 
 const clearRefreshToken =async(id:string)=>{
@@ -15,8 +19,15 @@ const clearRefreshToken =async(id:string)=>{
   })
 }
 
-const registerUser = async (data:RegisterUserInput) => {
-    return await User.create(data);
+const registerUser = async (data: RegisterUserInput) => {
+  const { age, ...rest } = data;
+  return await User.create(age !== undefined ? { ...rest, age } : rest);
 };
 
-export { findUserByEmail, findUserById, registerUser,clearRefreshToken };
+export {
+  findUserByEmail,
+  findUserById,
+  findUserDocumentById,
+  registerUser,
+  clearRefreshToken,
+};

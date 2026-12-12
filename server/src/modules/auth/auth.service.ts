@@ -1,13 +1,15 @@
+import jwt from "jsonwebtoken";
 import {
   clearRefreshToken,
   findUserByEmail,
-  findUserById,
+  findUserDocumentById,
   registerUser,
 } from "./auth.repository.ts";
 import { comparePassword, hashPassword } from "../../utils/hash.ts";
 import type { LoginUserInput, RegisterUserInput } from "./auth.validation.ts";
 import { ApiError } from "../../shared/errors/ApiError.ts";
 import { generateAccessAndRefreshToken } from "../../utils/jwt.ts";
+import { config } from "../../config/config.ts";
 export const registerUserService = async (data: RegisterUserInput) => {
   const existingUser = await findUserByEmail(data.email);
   if (existingUser) {
@@ -18,7 +20,8 @@ export const registerUserService = async (data: RegisterUserInput) => {
   data.password = await hashPassword(data.password);
 
   const user = await registerUser(data);
-  return user;
+  const { password, refreshToken, ...safeUser } = user.toObject();
+  return safeUser;
 };
 
 export const loginUserService = async (data: LoginUserInput) => {
@@ -41,5 +44,30 @@ export const loginUserService = async (data: LoginUserInput) => {
 };
 
 export const logoutService = async (userId: string) => {
-  await clearRefreshToken(userId)
+  await clearRefreshToken(userId);
+};
+
+export const refreshTokenService = async (incomingRefreshToken?: string) => {
+  if (!incomingRefreshToken) {
+    throw new ApiError(401, "Unauthorized", "Refresh token is missing");
+  }
+
+  let decoded: { userId: string };
+  try {
+    decoded = jwt.verify(
+      incomingRefreshToken,
+      config.REFRESH_TOKEN_SECRET,
+    ) as { userId: string };
+  } catch {
+    throw new ApiError(401, "Unauthorized", "Invalid or expired refresh token");
+  }
+
+  const user = await findUserDocumentById(decoded.userId);
+  if (!user || user.refreshToken !== incomingRefreshToken) {
+    throw new ApiError(401, "Unauthorized", "Refresh token is invalid or revoked");
+  }
+
+  const { accessToken, refreshToken } =
+    await generateAccessAndRefreshToken(user);
+  return { accessToken, refreshToken };
 };
