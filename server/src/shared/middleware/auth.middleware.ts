@@ -18,18 +18,23 @@ export const authentication = async (
       request.headers.authorization?.replace("Bearer ", "");
     if (!accessToken) {
       throw new ApiError(
-        404,
-        "Token is missing or expired",
+        401,
+        "Unauthorized",
         "Authentication token is missing",
       );
     }
-    const decoded = jwt.verify(
-      accessToken,
-      config.ACCESS_TOKEN_SECRET,
-    ) as JwtPayload;
+    let decoded: JwtPayload;
+    try {
+      decoded = jwt.verify(
+        accessToken,
+        config.ACCESS_TOKEN_SECRET,
+      ) as JwtPayload;
+    } catch {
+      throw new ApiError(401, "Unauthorized", "Invalid or expired token");
+    }
     const user = await findUserById(decoded.userId);
     if (!user) {
-      throw new ApiError(401, "Unauthorized", "Un expected token");
+      throw new ApiError(401, "Unauthorized", "Unexpected token");
     }
 
     request.user = user;

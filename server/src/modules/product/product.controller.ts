@@ -9,18 +9,23 @@ import {
   updateProductService,
 } from "./product.service.ts";
 
+const getParamId = (idParam: string | string[] | undefined) =>
+  Array.isArray(idParam) ? idParam[0] ?? "" : idParam ?? "";
+
 const createProduct = async (
   request: Request,
   response: Response,
   next: NextFunction,
 ) => {
   try {
-    const files = request.files as { images?: Express.Multer.File[] };
+    const files = request.files as
+      | { images?: Express.Multer.File[] }
+      | undefined;
 
     const product = await createProductService(
       request.body,
       request.user!._id,
-      files.images || [],
+      files?.images || [],
     );
     return response
       .status(201)
@@ -50,7 +55,7 @@ const getProduct = async (
   next: NextFunction,
 ) => {
   try {
-    const { id } = request.params;
+    const id = getParamId(request.params.id);
 
     const product = await getSingleProductService(id);
     return response
@@ -83,7 +88,7 @@ const deleteProduct = async (
   next: NextFunction,
 ) => {
   try {
-    const { id } = request.params;
+    const id = getParamId(request.params.id);
     await deleteProductService(id);
     return response
       .status(204)
@@ -98,13 +103,15 @@ const updateProduct = async (
   next: NextFunction,
 ) => {
   try {
-    const { id } = request.params;
-    const images = request.files as { images?: Express.Multer.File[] };
+    const id = getParamId(request.params.id);
+    const images = request.files as
+      | { images?: Express.Multer.File[] }
+      | undefined;
     const updatedProduct = await updateProductService(
       id,
       request.user!._id,
       request.body,
-      images.images || [],
+      images?.images || [],
     );
     return response
       .status(200)

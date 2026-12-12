@@ -13,6 +13,7 @@ import {
   AdminCreateProduct,
   AdminEditProduct,
   AdminLayout,
+  AdminProducts,
   AdminRoute,
 } from "@/admin/products/index";
 
@@ -59,7 +60,7 @@ const router = createBrowserRouter([
           },
           {
             path: "products",
-            element: <AdminCreateProduct />,
+            element: <AdminProducts />,
           },
 
           {

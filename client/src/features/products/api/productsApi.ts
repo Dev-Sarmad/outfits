@@ -9,9 +9,10 @@ export const productApi = baseApi.injectEndpoints({
       providesTags: ["Products"],
     }),
     getProduct: builder.query<GetProductResponse, string>({
-      query: (id: string) => `/product/:${id}`,
+      query: (id: string) => `/product/${id}`,
+      providesTags: ["Products"],
     }),
   }),
 });
 
-export const { useGetProductsQuery } = productApi;
+export const { useGetProductsQuery, useGetProductQuery } = productApi;

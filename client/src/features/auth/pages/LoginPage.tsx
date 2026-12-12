@@ -5,7 +5,6 @@ import DefaultLayout from "@/layouts/default";
 function LoginPage() {
   return (
     <DefaultLayout>
-      LogIn
       <LoginForm />
     </DefaultLayout>
   );

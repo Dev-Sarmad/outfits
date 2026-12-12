@@ -10,11 +10,6 @@ const registerUserSchema = z.object({
     .string()
     .min(6, "Password must be at least 6 characters long")
     .max(20, "Password must be at most 20 characters long"),
-    // .regex(
-    //   /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).+$/,
-    //   "Password must contain uppercase, lowercase and number"
-    // ),
-  role: z.enum(["admin", "customer"]).default("customer"),
   age: z.number().optional(),
 });
 
